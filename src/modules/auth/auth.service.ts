@@ -17,8 +17,30 @@ const signupUserIntoDB = async (payload: IUser) => {
     return result.rows[0];
 }
 
+const loginUserViaDB = async (payload: {email: string, password: string}) => {
+    const {email, password} = payload;
+
+    const user = await pool.query(`
+    SELECT id, name, email, password, role
+    FROM users
+    WHERE email = $1
+    `, [email])
+
+    if (user.rowCount===0) {
+        return {user: null};
+    }
+    
+
+    const passwordFlag = await passwordHelper.comparePassword(password, user.rows[0].password);
+
+    delete user.rows[0].password;
+
+    return {user: user.rows[0], passwordFlag}
+}
+
 
 
 export const authService = {
     signupUserIntoDB,
+    loginUserViaDB
 }
