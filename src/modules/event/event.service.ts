@@ -18,6 +18,16 @@ const postEventIntoDB = async (req: AuthRequest) => {
     return result;
 }
 
+
+const getAllEventFromDB = async () => {
+
+    const result = await pool.query(`SELECT * FROM events`);
+
+    return result;
+
+}
+
 export const eventService = {
     postEventIntoDB,
+    getAllEventFromDB,
 }
