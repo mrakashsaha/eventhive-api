@@ -1,3 +1,5 @@
+import type {Request} from "express";
+
 export interface IUser {
     name: string,
     email: string,
@@ -14,3 +16,11 @@ export interface IEvent {
   total_seats: number,
   price: number,
 } 
+
+
+export type AuthRequest = Request & {
+  user: {
+    id: number,
+    role: string
+  }
+}

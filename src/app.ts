@@ -17,6 +17,6 @@ app.get("/", (req: Request, res: Response)=> {
 // app routes
 
 app.use("/api/v1/auth", authRouter);
-app.use("/api/v1/events", auth, eventRouter);
+app.use("/api/v1/events", auth ("admin", "organizer"), eventRouter);
 
 export default app;

@@ -1,11 +1,14 @@
 import { pool } from "../../db/dbConfig";
-import type { IEvent } from "../../type";
+import type { AuthRequest } from "../../type";
 
-const postEventIntoDB = async (payload : IEvent) => {
 
-    const {title, description, category, date, location, total_seats, price} = payload;
+const postEventIntoDB = async (req: AuthRequest) => {
 
-    const organizer_id = 1;
+    // console.log(payload);
+
+    const {title, description, category, date, location, total_seats, price} = req.body;
+
+    const organizer_id = req.user.id || null;
 
     const result = await pool.query(`
         INSERT INTO events (title, description, category, date, location, total_seats, available_seats, price, organizer_id)

@@ -1,5 +1,6 @@
 import type { Request, Response } from "express"
 import { eventService } from "./event.service";
+import type { AuthRequest } from "../../type";
 
 
 const createEvent = async (req: Request, res: Response) => {
@@ -11,8 +12,10 @@ const createEvent = async (req: Request, res: Response) => {
             return;
 
         }
+        
+        const result = await eventService.postEventIntoDB(req as AuthRequest);
 
-        const result = await eventService.postEventIntoDB(req.body);
+    
 
         if (result.rowCount === 0) {
             res.status(500).json({ success: false, message: "Internal Server Error"});
