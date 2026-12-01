@@ -1,6 +1,8 @@
 import express from "express"
 import type  {Request, Response} from "express"
 import { authRouter } from "./modules/auth/auth.route";
+import { eventRouter } from "./modules/event/event.route";
+import auth from "./middlewire/auth.middlewire";
 
 const app = express();
 
@@ -14,6 +16,7 @@ app.get("/", (req: Request, res: Response)=> {
 
 // app routes
 
-app.use("/api/v1/auth", authRouter)
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/events", auth, eventRouter);
 
 export default app;

@@ -52,7 +52,7 @@ const loginUser = async (req: Request, res: Response) => {
 
         const jwtPayload = {id: result.user.id, role: result.user.role}
 
-        const accessToken = jwt.sign(jwtPayload, config.jwtSecret, {expiresIn: "1d"});
+        const accessToken = jwt.sign(jwtPayload, config.jwtSecret, {expiresIn: config.jwtExpIn});
 
         res.status(200).json({ success: true, message: "Login successful", data: { token: accessToken, user: result.user } });
 
