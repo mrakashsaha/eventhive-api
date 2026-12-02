@@ -92,7 +92,6 @@ const updateEventByID = async (req: Request, res: Response) => {
             return;
         }
 
-
         const allowedFields = ["title", "description", "category", "date", "location", "total_seats", "price"];
 
         const hasUpdateField = allowedFields.some(
@@ -105,8 +104,53 @@ const updateEventByID = async (req: Request, res: Response) => {
         }
 
         const result = await eventService.updateEventIntoDB(id, req.body);
+        
+        // Event not found
+        if (result.rowCount === 0) {
+            res.status(404).json({ success: false, message: "Event Not Found" });
+            return
+        }
 
         res.status(200).json({ success: true, message: "Event updated successfully", data: result.rows[0] });
+
+
+    }
+
+    catch (error: any) {
+        res.status(500).json({ success: false, message: "Internal Server Error", errorLog: error.message });
+    }
+
+}
+
+const deleteEventByID = async (req: Request, res: Response) => {
+
+    try {
+        const id: number = Number(req.params.id);
+
+        if (Number.isNaN(id)) {
+            res.status(400).json({ success: false, message: "Invalid Event ID" });
+            return;
+        }
+
+        // Checking ownership of logged in user
+        const ownerflag = await checkOwnerShipAsOrganizer(id, req.user?.id || null);
+        if (!ownerflag) {
+            res.status(403).json({ success: false, message: "You are not the owner of this event" });
+            return;
+        }
+
+
+        const result = await eventService.deleteEventFromDB(id);
+
+        console.log(result)
+
+        // Event not found
+        if (result.rowCount === 0) {
+            res.status(404).json({ success: false, message: "Event Not Found" });
+            return
+        }
+
+        res.status(200).json({ success: true, message: "Event deleted successfully", data: null });
 
 
     }
@@ -122,5 +166,6 @@ export const eventController = {
     createEvent,
     getAllEvent,
     getAEventByID,
-    updateEventByID
+    updateEventByID,
+    deleteEventByID,
 }

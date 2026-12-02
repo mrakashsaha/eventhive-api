@@ -1,4 +1,3 @@
-import { queryObjects } from "node:v8";
 import { pool } from "../../db/dbConfig";
 import type { AuthRequest } from "../../type";
 
@@ -81,9 +80,23 @@ const updateEventIntoDB = async (id: number, payload: any) => {
 
 }
 
+const deleteEventFromDB = async (id: number) => {
+
+       const result = await pool.query(`
+        DELETE FROM events
+        WHERE id = $1 RETURNING *;
+        
+        `, [id]);
+
+    return result;
+
+}
+
+
 export const eventService = {
     postEventIntoDB,
     getAllEventFromDB,
     getAEventFromDB,
     updateEventIntoDB,
+    deleteEventFromDB
 }

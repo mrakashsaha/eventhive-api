@@ -7,6 +7,7 @@ const router = Router();
 
 router.post("/", auth ("organizer"), eventController.createEvent)
 router.patch("/:id", auth ("organizer"), eventController.updateEventByID)
+router.delete("/:id", auth ("organizer"), eventController.deleteEventByID)
 router.get("/", eventController.getAllEvent)
 router.get("/:id", eventController.getAEventByID)
 
