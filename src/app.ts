@@ -2,6 +2,8 @@ import express from "express"
 import type  {Request, Response} from "express"
 import { authRouter } from "./modules/auth/auth.route";
 import { eventRouter } from "./modules/event/event.route";
+import { bookingRouter } from "./modules/booking/booking.route";
+import globalErrorHandler from "./middlewire/error.middlewire";
 
 
 const app = express();
@@ -18,5 +20,10 @@ app.get("/", (req: Request, res: Response)=> {
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/events", eventRouter);
+app.use("/api/v1/bookings", bookingRouter);
+
+
+
+app.use(globalErrorHandler);
 
 export default app;

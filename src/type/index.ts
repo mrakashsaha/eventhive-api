@@ -24,3 +24,5 @@ export type AuthRequest = Request & {
     role: string
   }
 }
+
+export type BookingStatus = "confirmed" | "cancelled";

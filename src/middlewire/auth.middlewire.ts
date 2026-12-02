@@ -40,12 +40,9 @@ const auth = (...roles: string[]) => {
 
             else {
 
-                res.status(403).json({ success: false, message: "You are not not an organizer" });
+                res.status(403).json({ success: false, message: `An ${req.user.role} account is not authorized to perform this action` });
             }
             
-
-
-
 
         } catch (error) {
             res.status(401).json({ success: false, message: "Authorization token is invalid", errorlog: error});
