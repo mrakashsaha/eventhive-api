@@ -11,12 +11,12 @@ const bookEvent = async (req: Request, res: Response, next: NextFunction) => {
         if (!req.body.event_id || !req.body.tickets_booked) {
             // res.status(400).json({ success: false, message: "Validation failure, Please Input: event_id, tickets_booked" });
             throw new AppError(400, "Validation failure, Please Input: event_id, tickets_booked")
-            
+
         }
 
         const result = await bookingService.bookEventIntoDB(req.body, req.user as JwtPayload);
 
-        if (result.rowCount===0) {
+        if (result.rowCount === 0) {
             throw new AppError(500, "Internal server error, while try to books tickets")
         }
 
@@ -30,12 +30,28 @@ const bookEvent = async (req: Request, res: Response, next: NextFunction) => {
 
         next(error);
 
-        
+
     }
 
 }
 
 
+const getBookings = async (req: Request, res: Response, next: NextFunction) => {
+
+  
+    try {
+        const result = await bookingService.getBookingsOfCurrentUserFromDB(req.user as JwtPayload);
+
+        res.status(200).json({ success: true, message: "Bookings retrieved successfully", data: result.rows});
+
+    } catch (error) {
+
+        next(error);
+    }
+
+}
+
 export const bookingController = {
-    bookEvent
+    bookEvent,
+    getBookings,
 }
