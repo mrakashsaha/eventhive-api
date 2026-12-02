@@ -7,8 +7,6 @@ const auth = (...roles: string[]) => {
 
     return async (req: Request, res: Response, next: NextFunction) => {
 
-        console.log(roles);
-
         const token = req.headers.authorization;
 
         if (!token) {
@@ -34,8 +32,6 @@ const auth = (...roles: string[]) => {
 
             req.user = { id: decode.id, role: decode.role };
 
-            console.log(req.user.role);
-
             if (roles.length && roles.includes(req.user.role)) {
 
                 next();
@@ -53,7 +49,6 @@ const auth = (...roles: string[]) => {
 
         } catch (error) {
             res.status(401).json({ success: false, message: "Authorization token is invalid", errorlog: error});
-            console.log(error);
         }
 
     }

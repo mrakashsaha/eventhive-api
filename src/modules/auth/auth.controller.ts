@@ -57,8 +57,8 @@ const loginUser = async (req: Request, res: Response) => {
         res.status(200).json({ success: true, message: "Login successful", data: { token: accessToken, user: result.user } });
 
 
-    } catch (error) {
-        console.log(error)
+    } catch (error: any) {
+        res.status(500).json({ success: false, message: "Internal Server error", errorLog: error.message});
     }
 
 
