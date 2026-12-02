@@ -1,3 +1,4 @@
+import { queryObjects } from "node:v8";
 import { pool } from "../../db/dbConfig";
 import type { AuthRequest } from "../../type";
 
@@ -56,8 +57,33 @@ const getAEventFromDB = async (id: number) => {
 }
 
 
+const updateEventIntoDB = async (id: number, payload: any) => {
+
+    const { title, description, category, date, location, total_seats, price } = payload;
+
+
+    const result = await pool.query(`
+        UPDATE events
+        SET
+        title = COALESCE ($1, title),
+        description =COALESCE ($2, description),
+        category = COALESCE ($3, category),
+        date = COALESCE ($4, date),
+        location = COALESCE ($5, location),
+        total_seats = COALESCE ($6, total_seats),
+        price = COALESCE ($7, price),
+        updated_at = NOW()
+        WHERE ID = $8 RETURNING *;
+        
+        `, [title || null, description || null, category || null, date || null, location || null, total_seats || null, price || null, id]);
+
+    return result;
+
+}
+
 export const eventService = {
     postEventIntoDB,
     getAllEventFromDB,
     getAEventFromDB,
+    updateEventIntoDB,
 }

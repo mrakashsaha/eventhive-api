@@ -1,6 +1,7 @@
 import type { Request, Response } from "express"
 import { eventService } from "./event.service";
 import type { AuthRequest } from "../../type";
+import checkOwnerShipAsOrganizer from "../../utils/ownerFlagAsOrganizer";
 
 
 const createEvent = async (req: Request, res: Response) => {
@@ -12,23 +13,23 @@ const createEvent = async (req: Request, res: Response) => {
             return;
 
         }
-        
+
         const result = await eventService.postEventIntoDB(req as AuthRequest);
 
-    
+
 
         if (result.rowCount === 0) {
-            res.status(500).json({ success: false, message: "Internal Server Error"});
+            res.status(500).json({ success: false, message: "Internal Server Error" });
             return
         }
 
-        res.status(201).json({ success: true, message: "Event created successfully", data: result.rows[0]});
+        res.status(201).json({ success: true, message: "Event created successfully", data: result.rows[0] });
 
 
 
     } catch (error: any) {
 
-        res.status(500).json({ success: false, message: error.message});
+        res.status(500).json({ success: false, message: "Internal Server Error", errorLog: error.message });
 
     }
 
@@ -36,36 +37,83 @@ const createEvent = async (req: Request, res: Response) => {
 
 const getAllEvent = async (req: Request, res: Response) => {
     try {
-        
+
         const result = await eventService.getAllEventFromDB();
 
-        res.status(200).json({ success: true, message: "Events retrieved successfully", data: result.rows});
-        
+        res.status(200).json({ success: true, message: "Events retrieved successfully", data: result.rows });
+
 
     } catch (error: any) {
-        res.status(500).json({ success: false, message: error.message});
+        res.status(500).json({ success: false, message: "Internal Server Error", errorLog: error.message });
     }
 
 }
 
 const getAEventByID = async (req: Request, res: Response) => {
-    
-    const id: number = Number(req.params.id);
 
-    if (Number.isNaN(id)) {
-        res.status(400).json({ success: false, message: "Invalid Event ID" });
-        return;
+    try {
+        const id: number = Number(req.params.id);
+
+        if (Number.isNaN(id)) {
+            res.status(400).json({ success: false, message: "Invalid Event ID" });
+            return;
+        }
+
+        const result = await eventService.getAEventFromDB(id);
+
+
+        if (result.rowCount === 0) {
+            res.status(404).json({ success: false, message: "Event Not Found" });
+            return;
+        }
+
+        res.status(200).json({ success: true, message: "Event retrieved successfully", data: result.rows[0] });
+
+    } catch (error: any) {
+        res.status(500).json({ success: false, message: "Internal Server Error", errorLog: error.message });
     }
 
-    const result = await eventService.getAEventFromDB(id);
+}
+
+const updateEventByID = async (req: Request, res: Response) => {
+
+    try {
+        const id: number = Number(req.params.id);
+
+        if (Number.isNaN(id)) {
+            res.status(400).json({ success: false, message: "Invalid Event ID" });
+            return;
+        }
+
+        // Checking ownership of logged in user
+        const ownerflag = await checkOwnerShipAsOrganizer(id, req.user?.id || null);
+        if (!ownerflag) {
+            res.status(403).json({ success: false, message: "You are not the owner of this event" });
+            return;
+        }
 
 
-    if (result.rowCount===0) {
-        res.status(404).json({ success: false, message: "Event Not Found"});
-        return;
+        const allowedFields = ["title", "description", "category", "date", "location", "total_seats", "price"];
+
+        const hasUpdateField = allowedFields.some(
+            (field) => req.body[field] !== undefined
+        );
+
+        if (!hasUpdateField) {
+            res.status(400).json({ success: false, message: "Validation failure, at least one required (title, description, category, date, location, total_seats, price)" });
+            return;
+        }
+
+        const result = await eventService.updateEventIntoDB(id, req.body);
+
+        res.status(200).json({ success: true, message: "Event updated successfully", data: result.rows[0] });
+
+
     }
 
-    res.status(200).json({ success: true, message: "Event retrieved successfully", data: result.rows[0]});
+    catch (error: any) {
+        res.status(500).json({ success: false, message: "Internal Server Error", errorLog: error.message });
+    }
 
 }
 
@@ -74,4 +122,5 @@ export const eventController = {
     createEvent,
     getAllEvent,
     getAEventByID,
+    updateEventByID
 }
