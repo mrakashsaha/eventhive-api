@@ -55,11 +55,14 @@ const getBookings = async (req: Request, res: Response, next: NextFunction) => {
 const cancelBooking = async (req: Request, res: Response, next: NextFunction) => {
 
     try {
-
-
         const result = await bookingService.cancelBookingIntoDB(Number(req.params.id), req.user?.id);
 
-        console.log(result);
+        if (result.rowCount===0) {
+            throw new AppError(500, "Internal Server Error, while trying to cancel Ticket Bookings")
+        }
+
+        res.status(200).json({ success: true, message: "Booking cancelled successfully", data: result.rows[0]});
+
 
         
     } catch (error) {

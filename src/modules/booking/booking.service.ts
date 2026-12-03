@@ -95,8 +95,6 @@ const cancelBookingIntoDB = async (bookingId: number, currentUserId: number) => 
         
         `, [bookingId])
 
-    console.log(bookingDetails.rows[0])
-
     // If that booking not found then
     if (bookingDetails.rowCount === 0) {
         throw new AppError(404, "Booking not found")
@@ -108,7 +106,7 @@ const cancelBookingIntoDB = async (bookingId: number, currentUserId: number) => 
     }
     // If booking is already cancelled then it cannotbe cancelled again.
     if (bookingDetails.rows[0].status === "cancelled") {
-        throw new AppError(409, "The booking status is already cancelled")
+        throw new AppError(409, "The booking is already cancelled")
     }
 
     // Finding eventDetails for event data.
@@ -127,15 +125,37 @@ const cancelBookingIntoDB = async (bookingId: number, currentUserId: number) => 
 
     // The event date has already passed, 
     if (eventDetails.rows[0].date<= Date.now()) {
-        throw new AppError(400, "a booking cannot be cancelled after the event has started");
+        throw new AppError(400, "The booking cannot be cancelled after the event has started");
     }
 
 
-    // Now update the bookings status to cancel las remaining work
+    // Now update the bookings status to cancel
+
+    const cancelBookingResult = await pool.query(`
+    UPDATE bookings
+    SET
+    status = $1
+    WHERE id = $2
+    RETURNING *;
+    `, ['cancelled', bookingId]);
+
+    // if sucessfully done then we have to release the seats backto the event;
+
+    const releaseBookedTicketResult = await pool.query (`
+    UPDATE events
+    SET 
+    available_seats = available_seats + $1
+    WHERE id = $2
+    RETURNING *;
+    `, [bookingDetails.rows[0].tickets_booked, bookingDetails.rows[0].event_id])
+    
+    if (releaseBookedTicketResult.rowCount===0) {
+        throw new AppError(500, "Internal Server error while try to release booked tickets after cancel booking")
+    }
 
 
-
-
+    return cancelBookingResult;
+    
 
 }
 
