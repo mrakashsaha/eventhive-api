@@ -92,9 +92,9 @@ const deleteEventFromDB = async (id: number) => {
     
     `, [id]);
 
-    console.log(confirmBookingResult);
+    
 
-    if (confirmBookingResult) {
+    if (confirmBookingResult.rows[0].exists) {
         throw new AppError(400, "Event has confirmed bookings");
     }
 

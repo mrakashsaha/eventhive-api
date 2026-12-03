@@ -76,7 +76,7 @@ const getAEventByID = async (req: Request, res: Response) => {
 
 }
 
-const updateEventByID = async (req: Request, res: Response) => {
+const updateEventByID = async (req: Request, res: Response, next: NextFunction) => {
 
     try {
         const id: number = Number(req.params.id);
@@ -136,7 +136,7 @@ const deleteEventByID = async (req: Request, res: Response, next: NextFunction) 
         const ownerflag = await checkOwnerShipAsOrganizer(id, req.user?.id || null);
         if (!ownerflag) {
 
-            throw new AppError(403, "You are not the owner of this event")
+            throw new AppError(403, "You are not the owner of this event");
         }
 
 
