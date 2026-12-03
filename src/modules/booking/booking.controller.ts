@@ -38,11 +38,11 @@ const bookEvent = async (req: Request, res: Response, next: NextFunction) => {
 
 const getBookings = async (req: Request, res: Response, next: NextFunction) => {
 
-  
+
     try {
         const result = await bookingService.getBookingsOfCurrentUserFromDB(req.user as JwtPayload);
 
-        res.status(200).json({ success: true, message: "Bookings retrieved successfully", data: result.rows});
+        res.status(200).json({ success: true, message: "Bookings retrieved successfully", data: result.rows });
 
     } catch (error) {
 
@@ -51,7 +51,25 @@ const getBookings = async (req: Request, res: Response, next: NextFunction) => {
 
 }
 
+
+const cancelBooking = async (req: Request, res: Response, next: NextFunction) => {
+
+    try {
+
+
+        const result = await bookingService.cancelBookingIntoDB(Number(req.params.id), req.user?.id);
+
+        console.log(result);
+
+        
+    } catch (error) {
+        next(error)
+    }
+
+}
+
 export const bookingController = {
     bookEvent,
     getBookings,
+    cancelBooking,
 }

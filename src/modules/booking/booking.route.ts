@@ -9,6 +9,9 @@ router.post("/", auth("attendee", "organizer"), bookingController.bookEvent);
 // get bookings of currently loggedin user
 router.get("/", auth("attendee", "organizer"), bookingController.getBookings);
 
+// Cancel Bookings Patch by "attendee" or "organizer"
+router.patch("/:id/cancel", auth("attendee", "organizer"), bookingController.cancelBooking)
+
 
 
 

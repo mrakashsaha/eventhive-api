@@ -85,7 +85,62 @@ const getBookingsOfCurrentUserFromDB = async (currentUser: JwtPayload) => {
 
 }
 
+
+const cancelBookingIntoDB = async (bookingId: number, currentUserId: number) => {
+
+    // Finding the booking where we will check owner ship
+    const bookingDetails = await pool.query(`
+        SELECT * FROM bookings
+        WHERE id = $1
+        
+        `, [bookingId])
+
+    console.log(bookingDetails.rows[0])
+
+    // If that booking not found then
+    if (bookingDetails.rowCount === 0) {
+        throw new AppError(404, "Booking not found")
+    }
+
+    // If booking owner is not the requester
+    if (!(bookingDetails.rows[0].attendee_id === currentUserId)) {
+        throw new AppError(403, "You are not the owner of this booking")
+    }
+    // If booking is already cancelled then it cannotbe cancelled again.
+    if (bookingDetails.rows[0].status === "cancelled") {
+        throw new AppError(409, "The booking status is already cancelled")
+    }
+
+    // Finding eventDetails for event data.
+    const eventDetails = await pool.query(`
+        SELECT * FROM events
+        WHERE id = $1
+        
+        `, [bookingDetails.rows[0].event_id])
+
+
+    // If that booking not found then
+    if (eventDetails.rowCount === 0) {
+        throw new AppError(404, "Corrosponding Event not found");
+
+    }
+
+    // The event date has already passed, 
+    if (eventDetails.rows[0].date<= Date.now()) {
+        throw new AppError(400, "a booking cannot be cancelled after the event has started");
+    }
+
+
+    // Now update the bookings status to cancel las remaining work
+
+
+
+
+
+}
+
 export const bookingService = {
     bookEventIntoDB,
-    getBookingsOfCurrentUserFromDB
+    getBookingsOfCurrentUserFromDB,
+    cancelBookingIntoDB,
 }
