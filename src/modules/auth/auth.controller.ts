@@ -1,14 +1,15 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { authService } from "./auth.service";
 import jwt from "jsonwebtoken"
 import config from "../../config";
+import AppError from "../../utils/appError";
 
-const signupUser = async (req: Request, res: Response) => {
+const signupUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         if (!req.body.name || !req.body.email || !req.body.password) {
-            res.status(400).json({ success: false, message: "Validation failure, Please input name, email and password"});
-            return;
+            throw new AppError(400, "Validation failure, Please input name, email and password")
+  
 
         }
 
@@ -20,13 +21,11 @@ const signupUser = async (req: Request, res: Response) => {
     } catch (error: any) {
 
         if (error.code === "23505") {
-            res.status(409).json({ success: false, message: "Email already registered" })
+            throw new AppError(409, "Email already registered");
 
         }
 
-        else {
-            res.status(400).json({ success: false, message: error.message })
-        }
+        next(error);
 
 
 
@@ -34,20 +33,17 @@ const signupUser = async (req: Request, res: Response) => {
 }
 
 
-const loginUser = async (req: Request, res: Response) => {
+const loginUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
 
         if (!req.body.email || !req.body.password) {
-            res.status(400).json({ success: false, message: "Validation failure, Please input email and password" });
-            return;
-
+            throw new AppError(400, "Validation failure, Please input email and password")
         }
 
         const result = await authService.loginUserViaDB(req.body);
 
         if (!result.user || !result.passwordFlag) {
-            res.status(401).json({ success: false, message: "Invalid email or password" });
-            return;
+            throw new AppError(401, "Invalid email or password");
         }
 
         const jwtPayload = {id: result.user.id, role: result.user.role}
@@ -57,8 +53,8 @@ const loginUser = async (req: Request, res: Response) => {
         res.status(200).json({ success: true, message: "Login successful", data: { token: accessToken, user: result.user } });
 
 
-    } catch (error: any) {
-        res.status(500).json({ success: false, message: "Internal Server error", errorLog: error.message});
+    } catch (error) {
+        next(error)
     }
 
 

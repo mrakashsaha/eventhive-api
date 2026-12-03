@@ -1,7 +1,8 @@
-import type { Request, Response } from "express"
+import type { NextFunction, Request, Response } from "express"
 import { eventService } from "./event.service";
 import type { AuthRequest } from "../../type";
 import checkOwnerShipAsOrganizer from "../../utils/ownerFlagAsOrganizer";
+import AppError from "../../utils/appError";
 
 
 const createEvent = async (req: Request, res: Response) => {
@@ -122,32 +123,28 @@ const updateEventByID = async (req: Request, res: Response) => {
 
 }
 
-const deleteEventByID = async (req: Request, res: Response) => {
+const deleteEventByID = async (req: Request, res: Response, next: NextFunction) => {
 
     try {
         const id: number = Number(req.params.id);
 
         if (Number.isNaN(id)) {
-            res.status(400).json({ success: false, message: "Invalid Event ID" });
-            return;
+            throw new AppError(400, "Invalid Event ID")
         }
 
         // Checking ownership of logged in user
         const ownerflag = await checkOwnerShipAsOrganizer(id, req.user?.id || null);
         if (!ownerflag) {
-            res.status(403).json({ success: false, message: "You are not the owner of this event" });
-            return;
+
+            throw new AppError(403, "You are not the owner of this event")
         }
 
 
         const result = await eventService.deleteEventFromDB(id);
 
-        console.log(result)
-
         // Event not found
         if (result.rowCount === 0) {
-            res.status(404).json({ success: false, message: "Event Not Found" });
-            return
+            throw new AppError(404, "Event Not Found");
         }
 
         res.status(200).json({ success: true, message: "Event deleted successfully", data: null });
@@ -156,7 +153,7 @@ const deleteEventByID = async (req: Request, res: Response) => {
     }
 
     catch (error: any) {
-        res.status(500).json({ success: false, message: "Internal Server Error", errorLog: error.message });
+        next(error);
     }
 
 }

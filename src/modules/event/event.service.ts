@@ -1,5 +1,6 @@
-import { pool } from "../../db/dbConfig";
+import { pool } from '../../db/dbConfig';
 import type { AuthRequest } from "../../type";
+import AppError from '../../utils/appError';
 
 
 const postEventIntoDB = async (req: AuthRequest) => {
@@ -82,7 +83,22 @@ const updateEventIntoDB = async (id: number, payload: any) => {
 
 const deleteEventFromDB = async (id: number) => {
 
-       const result = await pool.query(`
+    const confirmBookingResult = await pool.query(`
+        SELECT EXISTS (
+            SELECT 1
+            FROM bookings
+            WHERE event_id=$1 AND status='confirmed'
+        );
+    
+    `, [id]);
+
+    console.log(confirmBookingResult);
+
+    if (confirmBookingResult) {
+        throw new AppError(400, "Event has confirmed bookings");
+    }
+
+    const result = await pool.query(`
         DELETE FROM events
         WHERE id = $1 RETURNING *;
         

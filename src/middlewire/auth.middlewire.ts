@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import jwt, { type JwtPayload } from "jsonwebtoken"
 import config from "../config";
 import { pool } from "../db/dbConfig";
+import AppError from "../utils/appError";
 
 const auth = (...roles: string[]) => {
 
@@ -10,13 +11,24 @@ const auth = (...roles: string[]) => {
         const token = req.headers.authorization;
 
         if (!token) {
-            res.status(401).json({ success: false, message: "Authorization token is missing" });
-            return;
+            throw new AppError(401, "Authorization token is missing");
         }
 
+        let decode;
 
         try {
-            const decode = jwt.verify(token, config.jwtSecret) as JwtPayload;
+
+
+            try {
+                decode = jwt.verify(token, config.jwtSecret) as JwtPayload;
+
+
+            }
+
+            catch (error) {
+                throw new AppError(401, "Authorization token is invalid");
+            }
+
 
             const user = await pool.query(`
             SELECT * from users where id = $1    
@@ -24,9 +36,8 @@ const auth = (...roles: string[]) => {
 
             if (user.rowCount === 0) {
 
-                res.status(401).json({ success: false, message: "User no longer exists" });
+                throw new AppError(401, "User no longer exists")
 
-                return
             }
 
 
@@ -40,12 +51,14 @@ const auth = (...roles: string[]) => {
 
             else {
 
-                res.status(403).json({ success: false, message: `An ${req.user.role} account is not authorized to perform this action` });
+                throw new AppError(401, `An ${req.user.role} account is not authorized to perform this action`);
             }
-            
+
+
+
 
         } catch (error) {
-            res.status(401).json({ success: false, message: "Authorization token is invalid", errorlog: error});
+            next(error);
         }
 
     }
