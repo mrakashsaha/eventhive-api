@@ -51,7 +51,7 @@ const auth = (...roles: string[]) => {
 
             else {
 
-                throw new AppError(401, `An ${req.user.role} account is not authorized to perform this action`);
+                throw new AppError(403, `An ${req.user.role} account is not authorized to perform this action`);
             }
 
 
