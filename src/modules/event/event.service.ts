@@ -1,3 +1,4 @@
+import { toASCII } from 'node:punycode';
 import { pool } from '../../db/dbConfig';
 import type { AuthRequest } from "../../type";
 import AppError from '../../utils/appError';
@@ -61,8 +62,9 @@ const updateEventIntoDB = async (id: number, payload: any) => {
 
     const { title, description, category, date, location, total_seats, price } = payload;
 
+    if (!total_seats) {
 
-    const result = await pool.query(`
+        const result = await pool.query(`
         UPDATE events
         SET
         title = COALESCE ($1, title),
@@ -77,7 +79,49 @@ const updateEventIntoDB = async (id: number, payload: any) => {
         
         `, [title || null, description || null, category || null, date || null, location || null, total_seats || null, price || null, id]);
 
+        return result;
+
+    }
+
+    const confirmSoldTicketResult = await pool.query(`
+    SELECT 
+    COALESCE(SUM(tickets_booked), 0) AS sold
+    FROM bookings
+    WHERE event_id = $1 AND status = 'confirmed';
+    `, [id])
+
+
+    const soldTicket = Number(confirmSoldTicketResult.rows[0].sold);
+    
+    const newCapacity = total_seats - soldTicket;
+
+    if (newCapacity<0) {
+        throw new AppError(400, `Requested total_seats: ${total_seats}, but ${soldTicket} tickets already sold`);
+    }
+
+    const newAvailableTickets: number = total_seats - soldTicket;
+
+    const result = await pool.query(`
+        UPDATE events
+        SET
+        title = COALESCE ($1, title),
+        description =COALESCE ($2, description),
+        category = COALESCE ($3, category),
+        date = COALESCE ($4, date),
+        location = COALESCE ($5, location),
+        total_seats = COALESCE ($6, total_seats),
+        price = COALESCE ($7, price),
+        available_seats = $8,
+        updated_at = NOW()
+        WHERE ID = $9 RETURNING *;
+        
+        `, [title || null, description || null, category || null, date || null, location || null, total_seats || null, price || null, newAvailableTickets, id]);
+
     return result;
+
+
+
+
 
 }
 
@@ -92,7 +136,7 @@ const deleteEventFromDB = async (id: number) => {
     
     `, [id]);
 
-    
+
 
     if (confirmBookingResult.rows[0].exists) {
         throw new AppError(400, "Event has confirmed bookings");
