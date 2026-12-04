@@ -8,9 +8,9 @@ EventHive is a backend platform where **organizers** create events and **attende
 
 ## 🔗 Links
 
-- **Live Deployment:** https://eventhive-api.vercel.app/
+- **Live Deployment:** https://eventhive-api.vercel.app
 - **GitHub Repo:** https://github.com/mrakashsaha/eventhive-api
-- **Interview Video:** _Coming soon_
+- **Interview Video:** https://drive.google.com/file/d/14PrL9a26ghvuXqtUBxTqOoOnFT2Hjx9Q/view
 
 ## 📂 Folder Structure
 
